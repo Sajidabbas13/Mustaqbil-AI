@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: Is user signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper: Is owner of the resource
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Helper: Validate ID
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User Profile
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data) 
+                    && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPro']) || request.resource.data.userId == resource.data.userId);
+
+      function isValidUserProfile(data) {
+        return data.userId is string && data.userId.size() <= 128
+               && data.email is string && data.email.size() <= 256;
+      }
+
+      // Subcollections
+      match /sessions/{sessionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId);
+        allow update: if isOwner(userId);
+      }
+
+      match /roadmaps/{roadmapId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(roadmapId);
+        allow update: if isOwner(userId);
+      }
+
+      match /goals/{goalId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(goalId) && isValidGoal(request.resource.data);
+        allow update: if isOwner(userId) && isValidGoal(request.resource.data);
+
+        function isValidGoal(data) {
+          return data.goalId is string && data.goalId.size() <= 128
+                 && data.title is string && data.title.size() <= 200
+                 && data.smart is map
+                 && data.progress is number && data.progress >= 0 && data.progress <= 100
+                 && data.status in ['pending', 'in-progress', 'completed'];
+        }
+      }
+    }
+  }
+}

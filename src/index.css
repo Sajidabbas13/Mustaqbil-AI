@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sleek-black: #0f172a;
+  --color-sleek-bg: #f8fafc;
+  --color-sleek-ink: #1e293b;
+  --color-sleek-secondary: #64748b;
+  --color-sleek-accent: #3b82f6;
+  --color-sleek-border: #e2e8f0;
+  --color-sleek-slate: #94a3b8;
+  --color-sleek-muted: #f1f5f9;
+  
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-sleek-bg text-sleek-ink antialiased;
+    font-family: var(--font-sans);
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-1.5;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-colors;
+  }
+}
+
+.sleek-card {
+  @apply bg-white border border-sleek-border rounded-xl p-6 shadow-sm;
+}
+
+.sleek-sidebar-link {
+  @apply px-8 py-3 flex items-center text-sm font-medium transition-all;
+}
+
+.sleek-button {
+  @apply bg-sleek-accent text-white font-semibold px-6 py-2.5 rounded-lg shadow-sm hover:opacity-90 active:scale-95 transition-all;
+}
+
+.sleek-input-container {
+  @apply bg-white border border-sleek-border rounded-xl focus-within:ring-2 focus-within:ring-sleek-accent/20 transition-all;
+}
+

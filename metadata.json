@@ -1,0 +1,6 @@
+{
+  "name": "Mustaqbil AI",
+  "description": "An intelligent AI Career Architect for Pakistani youth, providing deep personality analysis and 12-month actionable roadmaps.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["AI Career Counseling", "Personality Analysis", "Multilingual Support"]
+}
